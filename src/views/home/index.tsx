@@ -25,7 +25,7 @@ export const HomeView: FC = () => {
             {/* Fake "feed card" top bar inside the phone */}
             <div className="flex items-center justify-between px-3 py-2 text-[10px] text-slate-400">
               <span className="rounded-full bg-white/5 px-2 py-1 text-[9px] uppercase tracking-wide">
-                Bubble pop game for Scrolly Game
+                Scrolly Game
               </span>
               <span className="text-[9px] opacity-70">#NoCodeJam</span>
             </div>
@@ -90,7 +90,11 @@ const GameSandbox: FC = () => {
   };
 
   useEffect(() => {
-    if (gameState !== 'playing') return;
+    if (gameState !== 'playing') {
+      setBubbles([]);
+      setParticles([]);
+      return;
+    }
 
     const settings = getDifficultySettings();
 
