@@ -1,42 +1,42 @@
-// Next, React
 import { FC, useEffect, useState } from 'react';
-import Link from 'next/link';
-
-// Wallet
-import { useWallet, useConnection } from '@solana/wallet-adapter-react';
-import {
-  PhantomWalletAdapter,
-  SolflareWalletAdapter,
-} from '@solana/wallet-adapter-wallets';
-
-const wallets = [
-  new PhantomWalletAdapter(),
-  new SolflareWalletAdapter(),
-];
-
-
-// Components
-import { RequestAirdrop } from '../../components/RequestAirdrop';
-import pkg from '../../../package.json';
-
-// Store
-import useUserSOLBalanceStore from '../../stores/useUserSOLBalanceStore';
 
 export const HomeView: FC = () => {
-  return (   
-        <div className="relative aspect-[9/16] w-full max-w-sm overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 shadow-[0_0_40px_rgba(56,189,248,0.35)]">
-          {/* Fake "feed card" top bar inside the phone */}
-          <div className="flex items-center justify-between px-3 py-2 text-[10px] text-slate-400">
-            <span className="rounded-full bg-white/5 px-2 py-1 text-[9px] uppercase tracking-wide">
-              Scrolly Game
-            </span>
-            <span className="text-[9px] opacity-70">#NoCodeJam</span>
+  return (
+    <div className="flex min-h-screen flex-col bg-black text-white">
+      <div className="flex min-h-screen flex-col bg-black text-white">
+        {/* HEADER – fake Scrolly feed tabs */}
+        <header className="flex items-center justify-center border-b border-white/10 py-3">
+          <div className="flex items-center gap-2 rounded-full bg-white/5 px-2 py-1 text-[11px]">
+            <button className="rounded-full  px-3 py-1 text-slate-400">
+              Feed
+            </button>
+            <button className="rounded-full px-3 py-1 text-slate-400">
+              Casino
+            </button>
+            <button className="rounded-full bg-slate-900 px-3 py-1 font-semibold text-white">
+              Kids
+            </button>
           </div>
+        </header>
 
-          {/* The game lives INSIDE this phone frame */}
-          <div className="flex h-[calc(100%-26px)] flex-col items-center justify-start px-3 pb-3 pt-1">
-            <GameSandbox />
+        {/* MAIN – central game area (phone frame) */}
+        <main className="flex flex-1 items-center justify-center px-4 py-3">
+          <div className="relative aspect-[9/16] w-full max-w-sm overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 shadow-[0_0_40px_rgba(56,189,248,0.35)]">
+            {/* Fake "feed card" top bar inside the phone */}
+            <div className="flex items-center justify-between px-3 py-2 text-[10px] text-slate-400">
+              <span className="rounded-full bg-white/5 px-2 py-1 text-[9px] uppercase tracking-wide">
+                Bubble Pop Game-Jam
+              </span>
+              <span className="text-[9px] opacity-70">#NoCodeJam</span>
+            </div>
+
+            {/* The game lives INSIDE this phone frame */}
+            <div className="flex h-[calc(100%-26px)] flex-col items-center justify-start px-3 pb-3 pt-1">
+              <GameSandbox />
+            </div>
           </div>
+        </main>
+      </div>
     </div>
   );
 };
@@ -47,7 +47,6 @@ const GameSandbox: FC = () => {
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(30);
   const [bubbles, setBubbles] = useState<Array<{id: number; x: number; y: number; size: number; color: string; speed: number; letter: string}>>([]);
-  const [nextId, setNextId] = useState(0);
   const [combo, setCombo] = useState(0);
   const [particles, setParticles] = useState<Array<{id: number; x: number; y: number; vx: number; vy: number; color: string}>>([]);
   const [highScore, setHighScore] = useState(0);
@@ -69,6 +68,25 @@ const GameSandbox: FC = () => {
       default:
         return { speedMin: 1.2, speedMax: 1.8, spawnRate: 0.85, maxBubbles: 15 };
     }
+  };
+
+  const popBubble = (id: number, x: number, y: number, size: number) => {
+    setBubbles(prev => prev.filter(b => b.id !== id));
+    const points = Math.floor(size / 10) * (1 + combo);
+    setScore(prev => prev + points);
+    setCombo(prev => prev + 1);
+    
+    const newParticles = Array.from({length: 8}, (_, i) => ({
+      id: Date.now() + i,
+      x: x + size / 2,
+      y: y + size / 2,
+      vx: (Math.cos(i * Math.PI / 4) * 2),
+      vy: (Math.sin(i * Math.PI / 4) * 2) - 3,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    setParticles(prev => [...prev, ...newParticles]);
+    
+    setTimeout(() => setCombo(0), 2000);
   };
 
   useEffect(() => {
@@ -118,7 +136,7 @@ const GameSandbox: FC = () => {
     }, 100);
     
     return () => clearInterval(interval);
-  }, [gameState, colors, difficulty]);
+  }, [gameState, difficulty]);
 
   useEffect(() => {
     if (gameState !== 'playing') return;
@@ -126,26 +144,28 @@ const GameSandbox: FC = () => {
     const handleKeyPress = (e: KeyboardEvent) => {
       const key = e.key.toUpperCase();
       
-      // Accept both letters A-Z and numbers 0-9
       if (key.length !== 1 || !key.match(/[A-Z0-9]/)) return;
       
-      const matchingBubble = bubbles.find(b => b.letter === key);
-      
-      if (matchingBubble) {
-        popBubble(matchingBubble.id, matchingBubble.x, matchingBubble.y, matchingBubble.size);
-      } else {
-        setWrongKey(key);
-        setTimeout(() => {
-          setGameState('gameover');
-        }, 800);
-      }
+      setBubbles(currentBubbles => {
+        const matchingBubble = currentBubbles.find(b => b.letter === key);
+        
+        if (matchingBubble) {
+          popBubble(matchingBubble.id, matchingBubble.x, matchingBubble.y, matchingBubble.size);
+        } else {
+          setWrongKey(key);
+          setTimeout(() => {
+            setGameState('gameover');
+          }, 800);
+        }
+        
+        return currentBubbles;
+      });
     };
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [gameState, bubbles]);
+  }, [gameState, combo]);
 
-  // Spacebar handler for menu and game over screens
   useEffect(() => {
     if (gameState === 'playing') return;
 
@@ -162,7 +182,7 @@ const GameSandbox: FC = () => {
 
     window.addEventListener('keydown', handleSpacebar);
     return () => window.removeEventListener('keydown', handleSpacebar);
-  }, [gameState]);
+  }, [gameState, score, highScore]);
 
   const startGame = () => {
     setGameState('playing');
@@ -171,27 +191,7 @@ const GameSandbox: FC = () => {
     setBubbles([]);
     setCombo(0);
     setParticles([]);
-    setNextId(0);
     setWrongKey(null);
-  };
-
-  const popBubble = (id: number, x: number, y: number, size: number) => {
-    setBubbles(prev => prev.filter(b => b.id !== id));
-    const points = Math.floor(size / 10) * (1 + combo);
-    setScore(prev => prev + points);
-    setCombo(prev => prev + 1);
-    
-    const newParticles = Array.from({length: 8}, (_, i) => ({
-      id: Date.now() + i,
-      x: x + size / 2,
-      y: y + size / 2,
-      vx: (Math.cos(i * Math.PI / 4) * 2),
-      vy: (Math.sin(i * Math.PI / 4) * 2) - 3,
-      color: colors[Math.floor(Math.random() * colors.length)]
-    }));
-    setParticles(prev => [...prev, ...newParticles]);
-    
-    setTimeout(() => setCombo(0), 2000);
   };
 
   const restartGame = () => {
@@ -262,14 +262,14 @@ const GameSandbox: FC = () => {
                 onClick={() => setDifficulty('ultra-fast')}
                 className={`${getDifficultyColor('ultra-fast')} ${difficulty === 'ultra-fast' ? 'ring-4 ring-white scale-105' : ''} text-white font-black py-4 px-4 rounded-2xl shadow-xl transition-all active:scale-95`}
               >
-                <div className="text-3xl mb-1">{getDifficultyEmoji('faster')}</div>
-                <div className="text-sm">FAST</div>
+                <div className="text-3xl mb-1">{getDifficultyEmoji('ultra-fast')}</div>
+                <div className="text-lg">FAST</div>
               </button>
               <button
                 onClick={() => setDifficulty('faster')}
                 className={`${getDifficultyColor('faster')} ${difficulty === 'faster' ? 'ring-4 ring-white scale-105' : ''} text-white font-black py-4 px-4 rounded-2xl shadow-xl transition-all active:scale-95`}
               >
-                <div className="text-3xl mb-1">{getDifficultyEmoji('ultra-fast')}</div>
+                <div className="text-3xl mb-1">{getDifficultyEmoji('faster')}</div>
                 <div className="text-lg">ULTRA-FAST</div>
               </button>
             </div>
@@ -395,3 +395,5 @@ const GameSandbox: FC = () => {
     </div>
   );
 };
+
+export default HomeView;
