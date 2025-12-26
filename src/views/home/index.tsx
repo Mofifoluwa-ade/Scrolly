@@ -23,10 +23,7 @@ import pkg from '../../../package.json';
 import useUserSOLBalanceStore from '../../stores/useUserSOLBalanceStore';
 
 export const HomeView: FC = () => {
-  return (
-    <div className="flex min-h-screen flex-col bg-black text-white">
-      {/* MAIN – central game area (phone frame) */}
-      <main className="flex flex-1 items-center justify-center px-4 py-3">
+  return (   
         <div className="relative aspect-[9/16] w-full max-w-sm overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 shadow-[0_0_40px_rgba(56,189,248,0.35)]">
           {/* Fake "feed card" top bar inside the phone */}
           <div className="flex items-center justify-between px-3 py-2 text-[10px] text-slate-400">
@@ -40,8 +37,6 @@ export const HomeView: FC = () => {
           <div className="flex h-[calc(100%-26px)] flex-col items-center justify-start px-3 pb-3 pt-1">
             <GameSandbox />
           </div>
-        </div>
-      </main>
     </div>
   );
 };
@@ -261,21 +256,21 @@ const GameSandbox: FC = () => {
                 className={`${getDifficultyColor('fast')} ${difficulty === 'fast' ? 'ring-4 ring-white scale-105' : ''} text-white font-black py-4 px-4 rounded-2xl shadow-xl transition-all active:scale-95`}
               >
                 <div className="text-3xl mb-1">{getDifficultyEmoji('fast')}</div>
-                <div className="text-lg">FAST</div>
+                <div className="text-lg">MEDIUM</div>
               </button>
               <button
                 onClick={() => setDifficulty('ultra-fast')}
                 className={`${getDifficultyColor('ultra-fast')} ${difficulty === 'ultra-fast' ? 'ring-4 ring-white scale-105' : ''} text-white font-black py-4 px-4 rounded-2xl shadow-xl transition-all active:scale-95`}
               >
-                <div className="text-3xl mb-1">{getDifficultyEmoji('ultra-fast')}</div>
-                <div className="text-sm">ULTRA-FAST</div>
+                <div className="text-3xl mb-1">{getDifficultyEmoji('faster')}</div>
+                <div className="text-sm">FAST</div>
               </button>
               <button
                 onClick={() => setDifficulty('faster')}
                 className={`${getDifficultyColor('faster')} ${difficulty === 'faster' ? 'ring-4 ring-white scale-105' : ''} text-white font-black py-4 px-4 rounded-2xl shadow-xl transition-all active:scale-95`}
               >
-                <div className="text-3xl mb-1">{getDifficultyEmoji('faster')}</div>
-                <div className="text-lg">FASTER</div>
+                <div className="text-3xl mb-1">{getDifficultyEmoji('ultra-fast')}</div>
+                <div className="text-lg">ULTRA-FAST</div>
               </button>
             </div>
           </div>
