@@ -1,46 +1,53 @@
 import { FC, useEffect, useState } from 'react';
+// ❌ DO NOT EDIT ANYTHING ABOVE THIS LINE
 
 export const HomeView: FC = () => {
   return (
     <div className="flex min-h-screen flex-col bg-black text-white">
-      <div className="flex min-h-screen flex-col bg-black text-white">
-        {/* HEADER – fake Scrolly feed tabs */}
-        <header className="flex items-center justify-center border-b border-white/10 py-3">
-          <div className="flex items-center gap-2 rounded-full bg-white/5 px-2 py-1 text-[11px]">
-            <button className="rounded-full bg-slate-900 px-3 py-1 font-semibold text-white">
-              Feed
-            </button>
-            <button className="rounded-full px-3 py-1 text-slate-400">
-              Casino
-            </button>
-            <button className="rounded-full px-3 py-1 text-slate-400">
-              Kids
-            </button>
-          </div>
-        </header>
+      {/* HEADER – fake Scrolly feed tabs */}
+      <header className="flex items-center justify-center border-b border-white/10 py-3">
+        <div className="flex items-center gap-2 rounded-full bg-white/5 px-2 py-1 text-[11px]">
+          <button className="rounded-full bg-slate-900 px-3 py-1 font-semibold text-white">
+            Feed
+          </button>
+          <button className="rounded-full px-3 py-1 text-slate-400">
+            Casino
+          </button>
+          <button className="rounded-full px-3 py-1 text-slate-400">
+            Kids
+          </button>
+        </div>
+      </header>
 
-        {/* MAIN – central game area (phone frame) */}
-        <main className="flex flex-1 items-center justify-center px-4 py-3">
-          <div className="relative aspect-[9/16] w-full max-w-sm overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 shadow-[0_0_40px_rgba(56,189,248,0.35)]">
-            {/* Fake "feed card" top bar inside the phone */}
-            <div className="flex items-center justify-between px-3 py-2 text-[10px] text-slate-400">
-              <span className="rounded-full bg-white/5 px-2 py-1 text-[9px] uppercase tracking-wide">
-                Scrolly Game
-              </span>
-              <span className="text-[9px] opacity-70">#NoCodeJam</span>
-            </div>
-
-            {/* The game lives INSIDE this phone frame */}
-            <div className="flex h-[calc(100%-26px)] flex-col items-center justify-start px-3 pb-3 pt-1">
-              <GameSandbox />
-            </div>
+      {/* MAIN – central game area (phone frame) */}
+      <main className="flex flex-1 items-center justify-center px-4 py-3">
+        <div className="relative aspect-[9/16] w-full max-w-sm overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 shadow-[0_0_40px_rgba(56,189,248,0.35)]">
+          {/* Fake “feed card” top bar inside the phone */}
+          <div className="flex items-center justify-between px-3 py-2 text-[10px] text-slate-400">
+            <span className="rounded-full bg-white/5 px-2 py-1 text-[9px] uppercase tracking-wide">
+              Scrolly Game
+            </span>
+            <span className="text-[9px] opacity-70">#NoCodeJam</span>
           </div>
-        </main>
-      </div>
+
+          {/* The game lives INSIDE this phone frame */}
+          <div className="flex h-[calc(100%-26px)] flex-col items-center justify-start px-3 pb-3 pt-1">
+            <GameSandbox />
+          </div>
+        </div>
+      </main>
+
+      {/* FOOTER – tiny version text */}
+      <footer className="flex h-5 items-center justify-center border-t border-white/10 px-2 text-[9px] text-slate-500">
+        <span>Scrolly · v3</span>
+      </footer>
     </div>
   );
 };
 
+// ✅ THIS IS THE ONLY PART YOU EDIT FOR THE JAM
+// Replace this entire GameSandbox component with the one AI generates.
+// Keep the name `GameSandbox` and the `FC` type.
 const GameSandbox: FC = () => {
   const [gameState, setGameState] = useState<'menu' | 'playing' | 'gameover'>('menu');
   const [difficulty, setDifficulty] = useState<'slow' | 'fast' | 'ultra-fast' | 'faster'>('fast');
@@ -48,7 +55,7 @@ const GameSandbox: FC = () => {
   const [timeLeft, setTimeLeft] = useState(30);
   const [bubbles, setBubbles] = useState<Array<{id: number; x: number; y: number; size: number; color: string; speed: number; letter: string}>>([]);
   const [combo, setCombo] = useState(0);
-  const [particles, setParticles] = useState<Array<{id: number; x: number; y: number; vx: number; vy: number; color: string}>>([]);
+  const [streak, setStreak] = useState(0);
   const [highScore, setHighScore] = useState(0);
   const [wrongKey, setWrongKey] = useState<string | null>(null);
 
@@ -75,16 +82,7 @@ const GameSandbox: FC = () => {
     const points = Math.floor(size / 10) * (1 + combo);
     setScore(prev => prev + points);
     setCombo(prev => prev + 1);
-    
-    const newParticles = Array.from({length: 8}, (_, i) => ({
-      id: Date.now() + i,
-      x: x + size / 2,
-      y: y + size / 2,
-      vx: (Math.cos(i * Math.PI / 4) * 2),
-      vy: (Math.sin(i * Math.PI / 4) * 2) - 3,
-      color: colors[Math.floor(Math.random() * colors.length)]
-    }));
-    setParticles(prev => [...prev, ...newParticles]);
+    setStreak(prev => prev + 1);
     
     setTimeout(() => setCombo(0), 2000);
   };
@@ -92,7 +90,6 @@ const GameSandbox: FC = () => {
   useEffect(() => {
     if (gameState !== 'playing') {
       setBubbles([]);
-      setParticles([]);
       return;
     }
 
@@ -111,9 +108,16 @@ const GameSandbox: FC = () => {
         const updated = prev.map(b => ({
           ...b,
           y: b.y + b.speed
-        })).filter(b => b.y < 105);
+        }));
         
-        if (Math.random() > settings.spawnRate && updated.length < settings.maxBubbles) {
+        const filtered = updated.filter(b => b.y < 105);
+        
+        // Reset streak if any bubble went out of frame
+        if (filtered.length < updated.length) {
+          setStreak(0);
+        }
+        
+        if (Math.random() > settings.spawnRate && filtered.length < settings.maxBubbles) {
           const newBubble = {
             id: Date.now() + Math.random(),
             x: Math.random() * 85,
@@ -123,20 +127,11 @@ const GameSandbox: FC = () => {
             speed: settings.speedMin + Math.random() * (settings.speedMax - settings.speedMin),
             letter: letters[Math.floor(Math.random() * letters.length)]
           };
-          return [...updated, newBubble];
+          return [...filtered, newBubble];
         }
         
-        return updated;
+        return filtered;
       });
-
-      setParticles(prev => 
-        prev.map(p => ({
-          ...p,
-          x: p.x + p.vx,
-          y: p.y + p.vy,
-          vy: p.vy + 0.5
-        })).filter(p => p.y < 110)
-      );
     }, 100);
     
     return () => clearInterval(interval);
@@ -156,6 +151,7 @@ const GameSandbox: FC = () => {
         if (matchingBubble) {
           popBubble(matchingBubble.id, matchingBubble.x, matchingBubble.y, matchingBubble.size);
         } else {
+          setStreak(0);
           setWrongKey(key);
           setTimeout(() => {
             setGameState('gameover');
@@ -194,7 +190,7 @@ const GameSandbox: FC = () => {
     setTimeLeft(30);
     setBubbles([]);
     setCombo(0);
-    setParticles([]);
+    setStreak(0);
     setWrongKey(null);
   };
 
@@ -315,6 +311,9 @@ const GameSandbox: FC = () => {
             <div className="bg-white bg-opacity-90 px-4 py-2 rounded-full shadow-lg">
               <span className="text-2xl font-black text-purple-600">🎯 {score}</span>
             </div>
+            <div className="bg-white bg-opacity-90 px-3 py-2 rounded-full shadow-lg">
+              <span className="text-xl font-black text-orange-500">{streak} ⚡</span>
+            </div>
             <div className={`bg-white bg-opacity-90 px-4 py-2 rounded-full shadow-lg ${timeLeft < 10 ? 'animate-pulse' : ''}`}>
               <span className={`text-2xl font-black ${timeLeft < 10 ? 'text-red-500' : 'text-blue-600'}`}>
                 ⏱️ {Math.ceil(timeLeft)}
@@ -347,17 +346,6 @@ const GameSandbox: FC = () => {
                 {bubble.letter}
               </span>
             </button>
-          ))}
-
-          {particles.map(p => (
-            <div
-              key={p.id}
-              className={`absolute w-3 h-3 ${p.color} rounded-full`}
-              style={{
-                left: `${p.x}%`,
-                top: `${p.y}%`
-              }}
-            />
           ))}
         </>
       )}
