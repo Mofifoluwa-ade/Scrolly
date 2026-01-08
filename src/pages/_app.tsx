@@ -1,6 +1,7 @@
 import { AppProps } from 'next/app';
 import Head from 'next/head';
 import { FC } from 'react';
+import { Analytics } from '@vercel/analytics/next';
 import { ContextProvider } from '../contexts/ContextProvider';
 //import { AppBar } from '../components/AppBar';
 import { ContentContainer } from '../components/ContentContainer';
@@ -26,6 +27,7 @@ const App: FC<AppProps> = ({ Component, pageProps }) => {
               </ContentContainer>
             </div>
           </ContextProvider>
+          <Analytics />
         </>
     );
 };
