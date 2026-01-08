@@ -1,6 +1,7 @@
 import { AppProps } from 'next/app';
 import Head from 'next/head';
 import { FC } from 'react';
+import { inject } from '@vercel/analytics';
 import { ContextProvider } from '../contexts/ContextProvider';
 //import { AppBar } from '../components/AppBar';
 import { ContentContainer } from '../components/ContentContainer';
@@ -8,6 +9,9 @@ import { ContentContainer } from '../components/ContentContainer';
 import Notifications from '../components/Notification'
 require('@solana/wallet-adapter-react-ui/styles.css');
 require('../styles/globals.css');
+
+// Initialize Vercel Web Analytics
+inject();
 
 const App: FC<AppProps> = ({ Component, pageProps }) => {
     return (
